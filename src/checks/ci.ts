@@ -2,7 +2,11 @@ import { walkProjectFiles } from '../fs-utils.js';
 import type { Finding } from '../types.js';
 
 function isWorkflowFile(relPath: string): boolean {
-  return relPath.startsWith('.github/workflows/') && (relPath.endsWith('.yml') || relPath.endsWith('.yaml'));
+  return (
+    (relPath.startsWith('.github/workflows/') && (relPath.endsWith('.yml') || relPath.endsWith('.yaml'))) ||
+    relPath === '.gitlab-ci.yml' ||
+    relPath === '.gitlab-ci.yaml'
+  );
 }
 
 function isTestFile(relPath: string): boolean {

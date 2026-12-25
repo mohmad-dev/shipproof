@@ -68,4 +68,57 @@ describe('checkGit and checkCi', () => {
     const present = checkCi(dir);
     expect(present).toHaveLength(0);
   });
+
+  it.each(['.gitlab-ci.yml', '.gitlab-ci.yaml'])('detects root GitLab CI file %s', (filename) => {
+    const dir = createTempDir();
+    writeFileSync(join(dir, filename), 'stages: [test]\n');
+    expect(checkCi(dir).map((f) => f.id)).toEqual(['ci.missing-tests']);
+
+    mkdirSync(join(dir, 'tests'), { recursive: true });
+    writeFileSync(join(dir, 'tests/sample.test.ts'), 'export {};\n');
+    expect(checkCi(dir)).toEqual([]);
+  });
+
+  it.each(['nested/.gitlab-ci.yml', 'nested/.gitlab-ci.yaml', '.gitlab-ci.yml.bak'])(
+    'does not treat %s as a root GitLab workflow',
+    (filename) => {
+      const dir = createTempDir();
+      const missing = checkCi(dir);
+      mkdirSync(join(dir, 'nested'));
+      writeFileSync(join(dir, filename), 'stages: [test]\n');
+      expect(checkCi(dir)).toEqual(missing);
+    },
+  );
+
+  it('respects ignored GitLab files and requires a file, not a directory', () => {
+    const dir = createTempDir();
+    const missing = checkCi(dir);
+    mkdirSync(join(dir, '.gitlab-ci.yaml'));
+    expect(checkCi(dir)).toEqual(missing);
+    writeFileSync(join(dir, '.gitlab-ci.yml'), 'stages: [test]\n');
+    expect(checkCi(dir, ['.gitlab-ci.yml'])).toEqual(missing);
+  });
+
+  it('keeps existing GitHub Actions .yaml detection and missing finding unchanged', () => {
+    const dir = createTempDir();
+    expect(checkCi(dir)).toEqual([
+      {
+        id: 'ci.missing-workflow',
+        check: 'ci',
+        severity: 'warn',
+        message: 'No GitHub Actions workflow found under .github/workflows/*.yml.',
+        fixHint: 'Add a CI workflow to run tests and build checks automatically.',
+      },
+      {
+        id: 'ci.missing-tests',
+        check: 'ci',
+        severity: 'warn',
+        message: 'No automated test files detected (*.test.*, *.spec.*, tests/, __tests__/).',
+        fixHint: 'Add automated unit or integration tests before releasing.',
+      },
+    ]);
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    writeFileSync(join(dir, '.github/workflows/ci.yaml'), 'name: CI\n');
+    expect(checkCi(dir).map((f) => f.id)).toEqual(['ci.missing-tests']);
+  });
 });

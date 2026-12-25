@@ -13,7 +13,7 @@ Packages break right at release time for predictable reasons:
 - `package.json` or `composer.json` missing `main`/`bin`/`types` build outputs, invalid SemVer, or missing metadata.
 - Unresolved template placeholders or draft markers left in `README.md`, or missing `LICENSE`.
 - Committed `.env` files, `APP_DEBUG=true`, leftover `debugger;` statements, or leaked API tokens.
-- Missing GitHub Actions workflows or automated tests.
+- Missing CI configuration or automated tests.
 
 **ShipProof** audits all five gates in one offline, zero-dependency CLI & library call and produces a deterministic `sha256` receipt (`pretty`, `json`, `markdown`, or `sarif` 2.1.0).
 
@@ -111,7 +111,7 @@ jobs:
 2. **Manifest (`manifest`)**: Validates `package.json` (SemVer, `name`, `description`, `license`, `repository`/`homepage`, `main`/`module`/`types`/`bin`, and `files`) and `composer.json` (`vendor/package` naming, `description`, `license`).
 3. **Docs (`docs`)**: Checks `README.md` presence and minimum length, catches unresolved template placeholders, ensures `LICENSE`/`LICENSE.md` exists, and verifies `CHANGELOG.md` mentions the current version when present.
 4. **Security (`security`)**: Flags committed `.env*` files (allowing `.env.example`, `.env.sample`, `.env.template`, `.env.dist`), `APP_DEBUG=true` in non-example env files, leftover `debugger;` statements in `src/`, and high-confidence secret patterns (AWS, GitHub, Stripe, Slack, PEM private keys) with automatic redaction (`****` masked).
-5. **CI & Tests (`ci`)**: Verifies `.github/workflows/*.yml` and automated test files exist.
+5. **CI & Tests (`ci`)**: Verifies a GitHub Actions workflow (`.github/workflows/*.yml` or `.github/workflows/*.yaml`) or a root GitLab CI file (`.gitlab-ci.yml` or `.gitlab-ci.yaml`) exists, and checks for automated test files.
 
 ## Sample Outputs
 
