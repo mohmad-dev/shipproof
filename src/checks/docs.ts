@@ -108,5 +108,17 @@ export function checkDocs(targetDir: string, options: { projectVersion?: string 
     });
   }
 
+  const hasSecurity =
+    existsSync(join(targetDir, 'SECURITY.md')) || existsSync(join(targetDir, '.github', 'SECURITY.md'));
+  if (!hasSecurity) {
+    findings.push({
+      id: 'docs.missing-security',
+      check: 'docs',
+      severity: 'warn',
+      message: 'SECURITY.md is missing (looked in the project root and .github/).',
+      fixHint: 'Add a SECURITY.md explaining how to report a vulnerability privately.',
+    });
+  }
+
   return findings;
 }
