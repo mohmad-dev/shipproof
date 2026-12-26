@@ -53,6 +53,7 @@ describe('checkDocs', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
     writeFileSync(join(dir, 'SECURITY.md'), '# Security\n');
+    writeFileSync(join(dir, 'CODE_OF_CONDUCT.md'), '# Code of Conduct\n');
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -76,6 +77,7 @@ describe('checkDocs', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
     writeFileSync(join(dir, 'SECURITY.md'), '# Security\n');
+    writeFileSync(join(dir, 'CODE_OF_CONDUCT.md'), '# Code of Conduct\n');
     writeFileSync(join(dir, 'LICENSE.md'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -89,10 +91,11 @@ describe('checkDocs', () => {
     expect(findings[0]?.severity).toBe('warn');
   });
 
-  it('passes when README.md, LICENSE, CONTRIBUTING.md, SECURITY.md, and matching CHANGELOG.md exist', () => {
+  it('passes when README.md, LICENSE, CONTRIBUTING.md, SECURITY.md, CODE_OF_CONDUCT.md, and matching CHANGELOG.md exist', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
     writeFileSync(join(dir, 'SECURITY.md'), '# Security\n');
+    writeFileSync(join(dir, 'CODE_OF_CONDUCT.md'), '# Code of Conduct\n');
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -140,5 +143,24 @@ describe('checkDocs', () => {
     mkdirSync(join(inGithub, '.github'));
     writeFileSync(join(inGithub, '.github', 'SECURITY.md'), '# Security\n');
     expect(security(inGithub)).toHaveLength(0);
+  });
+
+  it('warns when CODE_OF_CONDUCT.md is in neither the project root nor .github', () => {
+    const conduct = (dir: string) => checkDocs(dir).filter((f) => f.id === 'docs.missing-code-of-conduct');
+
+    const missing = conduct(createTempDir());
+    expect(missing).toHaveLength(1);
+    expect(missing[0]?.severity).toBe('warn');
+    expect(missing[0]?.check).toBe('docs');
+    expect(missing[0]?.message).toContain('CODE_OF_CONDUCT.md');
+
+    const inRoot = createTempDir();
+    writeFileSync(join(inRoot, 'CODE_OF_CONDUCT.md'), '# Code of Conduct\n');
+    expect(conduct(inRoot)).toHaveLength(0);
+
+    const inGithub = createTempDir();
+    mkdirSync(join(inGithub, '.github'));
+    writeFileSync(join(inGithub, '.github', 'CODE_OF_CONDUCT.md'), '# Code of Conduct\n');
+    expect(conduct(inGithub)).toHaveLength(0);
   });
 });
