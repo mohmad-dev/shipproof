@@ -96,5 +96,17 @@ export function checkDocs(targetDir: string, options: { projectVersion?: string 
     }
   }
 
+  const hasContributing =
+    existsSync(join(targetDir, 'CONTRIBUTING.md')) || existsSync(join(targetDir, '.github', 'CONTRIBUTING.md'));
+  if (!hasContributing) {
+    findings.push({
+      id: 'docs.missing-contributing',
+      check: 'docs',
+      severity: 'warn',
+      message: 'CONTRIBUTING.md is missing (looked in the project root and .github/).',
+      fixHint: 'Add a CONTRIBUTING.md explaining setup, tests, and pull request rules.',
+    });
+  }
+
   return findings;
 }

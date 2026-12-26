@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -51,6 +51,7 @@ describe('checkDocs', () => {
 
   it('warns when CHANGELOG.md is missing or empty', () => {
     const dir = createTempDir();
+    writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -72,6 +73,7 @@ describe('checkDocs', () => {
 
   it('warns when CHANGELOG.md exists without the current projectVersion', () => {
     const dir = createTempDir();
+    writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
     writeFileSync(join(dir, 'LICENSE.md'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -85,8 +87,9 @@ describe('checkDocs', () => {
     expect(findings[0]?.severity).toBe('warn');
   });
 
-  it('passes when README.md, LICENSE, and matching CHANGELOG.md exist', () => {
+  it('passes when README.md, LICENSE, CONTRIBUTING.md, and matching CHANGELOG.md exist', () => {
     const dir = createTempDir();
+    writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -96,5 +99,24 @@ describe('checkDocs', () => {
 
     const findings = checkDocs(dir, { projectVersion: '1.0.0' });
     expect(findings).toHaveLength(0);
+  });
+
+  it('warns when CONTRIBUTING.md is in neither the project root nor .github', () => {
+    const contributing = (dir: string) => checkDocs(dir).filter((f) => f.id === 'docs.missing-contributing');
+
+    const missing = contributing(createTempDir());
+    expect(missing).toHaveLength(1);
+    expect(missing[0]?.severity).toBe('warn');
+    expect(missing[0]?.check).toBe('docs');
+    expect(missing[0]?.message).toContain('CONTRIBUTING.md');
+
+    const inRoot = createTempDir();
+    writeFileSync(join(inRoot, 'CONTRIBUTING.md'), '# Contributing\n');
+    expect(contributing(inRoot)).toHaveLength(0);
+
+    const inGithub = createTempDir();
+    mkdirSync(join(inGithub, '.github'));
+    writeFileSync(join(inGithub, '.github', 'CONTRIBUTING.md'), '# Contributing\n');
+    expect(contributing(inGithub)).toHaveLength(0);
   });
 });
