@@ -52,6 +52,7 @@ describe('checkDocs', () => {
   it('warns when CHANGELOG.md is missing or empty', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
+    writeFileSync(join(dir, 'SECURITY.md'), '# Security\n');
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -74,6 +75,7 @@ describe('checkDocs', () => {
   it('warns when CHANGELOG.md exists without the current projectVersion', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
+    writeFileSync(join(dir, 'SECURITY.md'), '# Security\n');
     writeFileSync(join(dir, 'LICENSE.md'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -87,9 +89,10 @@ describe('checkDocs', () => {
     expect(findings[0]?.severity).toBe('warn');
   });
 
-  it('passes when README.md, LICENSE, CONTRIBUTING.md, and matching CHANGELOG.md exist', () => {
+  it('passes when README.md, LICENSE, CONTRIBUTING.md, SECURITY.md, and matching CHANGELOG.md exist', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
+    writeFileSync(join(dir, 'SECURITY.md'), '# Security\n');
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
@@ -118,5 +121,24 @@ describe('checkDocs', () => {
     mkdirSync(join(inGithub, '.github'));
     writeFileSync(join(inGithub, '.github', 'CONTRIBUTING.md'), '# Contributing\n');
     expect(contributing(inGithub)).toHaveLength(0);
+  });
+
+  it('warns when SECURITY.md is in neither the project root nor .github', () => {
+    const security = (dir: string) => checkDocs(dir).filter((f) => f.id === 'docs.missing-security');
+
+    const missing = security(createTempDir());
+    expect(missing).toHaveLength(1);
+    expect(missing[0]?.severity).toBe('warn');
+    expect(missing[0]?.check).toBe('docs');
+    expect(missing[0]?.message).toContain('SECURITY.md');
+
+    const inRoot = createTempDir();
+    writeFileSync(join(inRoot, 'SECURITY.md'), '# Security\n');
+    expect(security(inRoot)).toHaveLength(0);
+
+    const inGithub = createTempDir();
+    mkdirSync(join(inGithub, '.github'));
+    writeFileSync(join(inGithub, '.github', 'SECURITY.md'), '# Security\n');
+    expect(security(inGithub)).toHaveLength(0);
   });
 });

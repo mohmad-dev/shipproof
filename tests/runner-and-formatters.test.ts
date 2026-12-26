@@ -22,6 +22,7 @@ function createCleanProject(): string {
   writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
   writeFileSync(join(dir, 'CHANGELOG.md'), '## 1.0.0\n- Initial release\n');
   writeFileSync(join(dir, 'CONTRIBUTING.md'), '# Contributing\n');
+  writeFileSync(join(dir, 'SECURITY.md'), '# Security\n');
   writeFileSync(
     join(dir, 'README.md'),
     '# Clean Fixture\n\nThis repository contains valid manifest, docs, tests, workflow, and clean git history for testing.\n',
