@@ -120,5 +120,17 @@ export function checkDocs(targetDir: string, options: { projectVersion?: string 
     });
   }
 
+  const hasCodeOfConduct =
+    existsSync(join(targetDir, 'CODE_OF_CONDUCT.md')) || existsSync(join(targetDir, '.github', 'CODE_OF_CONDUCT.md'));
+  if (!hasCodeOfConduct) {
+    findings.push({
+      id: 'docs.missing-code-of-conduct',
+      check: 'docs',
+      severity: 'warn',
+      message: 'CODE_OF_CONDUCT.md is missing (looked in the project root and .github/).',
+      fixHint: 'Add a CODE_OF_CONDUCT.md describing expected community behavior.',
+    });
+  }
+
   return findings;
 }
