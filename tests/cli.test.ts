@@ -31,7 +31,7 @@ describe('shipproof CLI', () => {
   it('prints version and help', () => {
     const ver = spawnSync(process.execPath, [cliEntry, '--version'], { encoding: 'utf8' });
     expect(ver.status).toBe(0);
-    expect(ver.stdout.trim()).toBe('1.3.0');
+    expect(ver.stdout.trim()).toBe('1.4.0');
 
     const help = spawnSync(process.execPath, [cliEntry, '--help'], { encoding: 'utf8' });
     expect(help.status).toBe(0);
