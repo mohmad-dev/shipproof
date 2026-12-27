@@ -82,6 +82,31 @@ describe('checkDocs', () => {
     expect(checkDocs(dir).map((f) => f.id)).not.toContain('docs.missing-install-or-usage');
   });
 
+  it.each([
+    '## Overview <!-- Usage -->',
+    '## Overview [details](./usage.md)',
+    'Installation happens elsewhere.\n***\n---',
+  ])('warns when this Markdown has no visible matching heading: %s', (body) => {
+    const dir = createTempDir();
+    writeFileSync(join(dir, 'README.md'), `# Example\n\n${body}\n`);
+
+    expect(checkDocs(dir).map((f) => f.id)).toContain('docs.missing-install-or-usage');
+  });
+
+  it.each([
+    '## Usage <!-- overview -->',
+    '## <!-- overview --> Installation',
+    '## [Usage](./details.md)',
+  ])(
+    'recognizes a visible heading keyword in %s',
+    (heading) => {
+      const dir = createTempDir();
+      writeFileSync(join(dir, 'README.md'), `# Example\n\n${heading}\n`);
+
+      expect(checkDocs(dir).map((f) => f.id)).not.toContain('docs.missing-install-or-usage');
+    },
+  );
+
   it('flags unresolved placeholders in README.md with exact line numbers', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');

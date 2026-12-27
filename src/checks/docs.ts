@@ -9,8 +9,14 @@ const PLACEHOLDER_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: 'TBD', regex: /\bTBD\b/ },
 ];
 
+function hasInstallOrUsageText(text: string): boolean {
+  const visible = text
+    .replace(/<!--.*?-->/g, '')
+    .replace(/\[([^\[\]]*)\]\((?:[^()]|\([^()]*\))*\)/g, '$1');
+  return /\b(?:install(?:ation)?|usage)\b/i.test(visible);
+}
+
 function hasInstallOrUsageHeading(lines: string[]): boolean {
-  const keyword = /\b(?:install(?:ation)?|usage)\b/i;
   let fence: string | undefined;
   let inComment = false;
   let paragraphMatches = false;
@@ -34,14 +40,16 @@ function hasInstallOrUsageHeading(lines: string[]): boolean {
     }
 
     const atxHeading = /^ {0,3}#{1,6}[ \t]+(.*)$/.exec(line)?.[1];
-    if (atxHeading !== undefined && keyword.test(atxHeading)) return true;
+    if (atxHeading !== undefined && hasInstallOrUsageText(atxHeading)) return true;
 
     const setextUnderline = /^ {0,3}(?:=+|-+)[ \t]*$/.test(line);
     if (setextUnderline && paragraphMatches) return true;
 
     const blockPrefix = /^ {0,3}(?:>|(?:[-+*]|\d+[.)])[ \t])/.test(line);
-    const paragraphLine = atxHeading === undefined && !setextUnderline && !blockPrefix && /^ {0,3}\S/.test(line);
-    paragraphMatches = paragraphLine && (paragraphMatches || keyword.test(line));
+    const thematicBreak = /^ {0,3}(?:(?:\*[ \t]*){3,}|(?:_[ \t]*){3,}|(?:-[ \t]*){3,})$/.test(line);
+    const paragraphLine =
+      atxHeading === undefined && !setextUnderline && !blockPrefix && !thematicBreak && /^ {0,3}\S/.test(line);
+    paragraphMatches = paragraphLine && (paragraphMatches || hasInstallOrUsageText(line));
   }
   return false;
 }
