@@ -12,7 +12,8 @@ const PLACEHOLDER_PATTERNS: Array<{ label: string; regex: RegExp }> = [
 function hasInstallOrUsageHeading(lines: string[]): boolean {
   const keyword = /\b(?:install(?:ation)?|usage)\b/i;
   let fence: string | undefined;
-  let previousLine = '';
+  let inComment = false;
+  let paragraphMatches = false;
 
   for (const line of lines) {
     const fenceLine = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
@@ -21,19 +22,26 @@ function hasInstallOrUsageHeading(lines: string[]): boolean {
       if (marker?.startsWith(fence) && !fenceLine?.[2]?.trim()) fence = undefined;
       continue;
     }
+    if (inComment || /^ {0,3}<!--/.test(line)) {
+      inComment = !line.includes('-->');
+      paragraphMatches = false;
+      continue;
+    }
     if (marker) {
       fence = marker;
-      previousLine = '';
+      paragraphMatches = false;
       continue;
     }
 
     const atxHeading = /^ {0,3}#{1,6}[ \t]+(.*)$/.exec(line)?.[1];
+    if (atxHeading !== undefined && keyword.test(atxHeading)) return true;
+
     const setextUnderline = /^ {0,3}(?:=+|-+)[ \t]*$/.test(line);
-    const heading = atxHeading ?? (setextUnderline ? previousLine : '');
-    if (keyword.test(heading)) return true;
+    if (setextUnderline && paragraphMatches) return true;
 
     const blockPrefix = /^ {0,3}(?:>|(?:[-+*]|\d+[.)])[ \t])/.test(line);
-    previousLine = !atxHeading && !setextUnderline && !blockPrefix && /^ {0,3}\S/.test(line) ? line : '';
+    const paragraphLine = atxHeading === undefined && !setextUnderline && !blockPrefix && /^ {0,3}\S/.test(line);
+    paragraphMatches = paragraphLine && (paragraphMatches || keyword.test(line));
   }
   return false;
 }

@@ -64,6 +64,24 @@ describe('checkDocs', () => {
     },
   );
 
+  it('warns when the only matching heading is inside an HTML comment', () => {
+    const dir = createTempDir();
+    writeFileSync(join(dir, 'README.md'), '# Example\n\n<!--\n## Usage\n-->\n');
+
+    expect(checkDocs(dir).map((f) => f.id)).toContain('docs.missing-install-or-usage');
+  });
+
+  it.each([
+    'Installation\nand deployment\n---',
+    '~~~text\n<!--\n~~~\n\n## Usage',
+    '<!--\n## Installation\n-->\n\n## Usage',
+  ])('recognizes genuine headings in %s', (body) => {
+    const dir = createTempDir();
+    writeFileSync(join(dir, 'README.md'), `# Example\n\n${body}\n`);
+
+    expect(checkDocs(dir).map((f) => f.id)).not.toContain('docs.missing-install-or-usage');
+  });
+
   it('flags unresolved placeholders in README.md with exact line numbers', () => {
     const dir = createTempDir();
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
