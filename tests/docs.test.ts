@@ -26,7 +26,43 @@ describe('checkDocs', () => {
     const ids = findings.map((f) => f.id);
     expect(ids).toContain('docs.missing-readme');
     expect(ids).toContain('docs.missing-license');
+    expect(ids).not.toContain('docs.missing-install-or-usage');
   });
+
+  it('warns when README.md has neither an install nor a usage heading', () => {
+    const dir = createTempDir();
+    writeFileSync(
+      join(dir, 'README.md'),
+      [
+        '# Example',
+        '',
+        'This ordinary prose mentions installation and usage.',
+        '',
+        '## UsageStats',
+        '',
+        '```markdown',
+        '## Installation',
+        '```',
+        '',
+        '    ## Usage',
+      ].join('\n'),
+    );
+
+    const findings = checkDocs(dir).filter((f) => f.id === 'docs.missing-install-or-usage');
+
+    expect(findings).toHaveLength(1);
+    expect(findings[0]).toMatchObject({ check: 'docs', severity: 'warn', file: 'README.md' });
+  });
+
+  it.each(['## InStAlL', '## iNStAlLaTiOn', '### CLI UsaGe', 'Usage\n-----'])(
+    'accepts a README.md with heading %s',
+    (heading) => {
+      const dir = createTempDir();
+      writeFileSync(join(dir, 'README.md'), `# Example\n\n${heading}\n\nRun the example.\n`);
+
+      expect(checkDocs(dir).map((f) => f.id)).not.toContain('docs.missing-install-or-usage');
+    },
+  );
 
   it('flags unresolved placeholders in README.md with exact line numbers', () => {
     const dir = createTempDir();
@@ -57,7 +93,7 @@ describe('checkDocs', () => {
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
-      '# Clean Project\n\nComplete documentation explaining installation, CLI flags, API usage, and verification steps.\n',
+      '# Clean Project\n\n## Usage\n\nComplete documentation explaining installation, CLI flags, API usage, and verification steps.\n',
     );
 
     const missingFindings = checkDocs(dir, { projectVersion: '1.0.0' });
@@ -81,7 +117,7 @@ describe('checkDocs', () => {
     writeFileSync(join(dir, 'LICENSE.md'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
-      '# Clean Project\n\nComplete documentation explaining installation, CLI flags, API usage, and verification steps.\n',
+      '# Clean Project\n\n## Usage\n\nComplete documentation explaining installation, CLI flags, API usage, and verification steps.\n',
     );
     writeFileSync(join(dir, 'CHANGELOG.md'), '## 0.9.0\n- Initial beta\n');
 
@@ -99,7 +135,7 @@ describe('checkDocs', () => {
     writeFileSync(join(dir, 'LICENSE'), 'MIT License\n');
     writeFileSync(
       join(dir, 'README.md'),
-      '# Clean Project\n\nComplete documentation explaining installation, CLI flags, API usage, and verification steps.\n',
+      '# Clean Project\n\n## Usage\n\nComplete documentation explaining installation, CLI flags, API usage, and verification steps.\n',
     );
     writeFileSync(join(dir, 'CHANGELOG.md'), '## 1.0.0\n- Stable release\n');
 

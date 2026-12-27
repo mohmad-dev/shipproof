@@ -9,6 +9,35 @@ const PLACEHOLDER_PATTERNS: Array<{ label: string; regex: RegExp }> = [
   { label: 'TBD', regex: /\bTBD\b/ },
 ];
 
+function hasInstallOrUsageHeading(lines: string[]): boolean {
+  const keyword = /\b(?:install(?:ation)?|usage)\b/i;
+  let fence: string | undefined;
+  let previousLine = '';
+
+  for (const line of lines) {
+    const fenceLine = /^ {0,3}(`{3,}|~{3,})(.*)$/.exec(line);
+    const marker = fenceLine?.[1];
+    if (fence) {
+      if (marker?.startsWith(fence) && !fenceLine?.[2]?.trim()) fence = undefined;
+      continue;
+    }
+    if (marker) {
+      fence = marker;
+      previousLine = '';
+      continue;
+    }
+
+    const atxHeading = /^ {0,3}#{1,6}[ \t]+(.*)$/.exec(line)?.[1];
+    const setextUnderline = /^ {0,3}(?:=+|-+)[ \t]*$/.test(line);
+    const heading = atxHeading ?? (setextUnderline ? previousLine : '');
+    if (keyword.test(heading)) return true;
+
+    const blockPrefix = /^ {0,3}(?:>|(?:[-+*]|\d+[.)])[ \t])/.test(line);
+    previousLine = !atxHeading && !setextUnderline && !blockPrefix && /^ {0,3}\S/.test(line) ? line : '';
+  }
+  return false;
+}
+
 export function checkDocs(targetDir: string, options: { projectVersion?: string } = {}): Finding[] {
   const findings: Finding[] = [];
 
@@ -35,6 +64,17 @@ export function checkDocs(targetDir: string, options: { projectVersion?: string 
     }
 
     const lines = content.split(/\r?\n/);
+    if (!hasInstallOrUsageHeading(lines)) {
+      findings.push({
+        id: 'docs.missing-install-or-usage',
+        check: 'docs',
+        severity: 'warn',
+        file: 'README.md',
+        message: 'README.md has no installation or usage heading.',
+        fixHint: 'Add an Installation or Usage heading with instructions for getting started.',
+      });
+    }
+
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i] ?? '';
       for (const pattern of PLACEHOLDER_PATTERNS) {
