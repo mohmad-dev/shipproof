@@ -99,15 +99,15 @@ describe('checkGit and checkCi', () => {
     expect(checkCi(dir, ['.gitlab-ci.yml'])).toEqual(missing);
   });
 
-  it('keeps existing GitHub Actions .yaml detection and missing finding unchanged', () => {
+  it('names every recognized CI config in the missing-workflow finding and detects GitHub Actions .yaml', () => {
     const dir = createTempDir();
     expect(checkCi(dir)).toEqual([
       {
         id: 'ci.missing-workflow',
         check: 'ci',
         severity: 'warn',
-        message: 'No GitHub Actions workflow found under .github/workflows/*.yml.',
-        fixHint: 'Add a CI workflow to run tests and build checks automatically.',
+        message: 'No CI workflow found (.github/workflows/*.yml, .github/workflows/*.yaml, .gitlab-ci.yml or .gitlab-ci.yaml).',
+        fixHint: 'Add a GitHub Actions or GitLab CI workflow to run tests and build checks automatically.',
       },
       {
         id: 'ci.missing-tests',

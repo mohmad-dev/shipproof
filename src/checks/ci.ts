@@ -26,8 +26,9 @@ export function checkCi(targetDir: string, ignorePatterns: string[] = []): Findi
       id: 'ci.missing-workflow',
       check: 'ci',
       severity: 'warn',
-      message: 'No GitHub Actions workflow found under .github/workflows/*.yml.',
-      fixHint: 'Add a CI workflow to run tests and build checks automatically.',
+      message:
+        'No CI workflow found (.github/workflows/*.yml, .github/workflows/*.yaml, .gitlab-ci.yml or .gitlab-ci.yaml).',
+      fixHint: 'Add a GitHub Actions or GitLab CI workflow to run tests and build checks automatically.',
     });
   }
 
