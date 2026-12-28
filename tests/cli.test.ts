@@ -15,10 +15,9 @@ function createTempDir(): string {
 }
 
 beforeAll(() => {
-  if (!existsSync(cliEntry)) {
-    execFileSync('npm', ['run', 'build'], { cwd: repoRoot, shell: true });
-  }
-});
+  // Always rebuild: a stale dist/ would let CLI tests pass against old code.
+  execFileSync('npm', ['run', 'build'], { cwd: repoRoot, shell: true });
+}, 120_000);
 
 afterEach(() => {
   while (tempDirs.length > 0) {
@@ -31,7 +30,8 @@ describe('shipproof CLI', () => {
   it('prints version and help', () => {
     const ver = spawnSync(process.execPath, [cliEntry, '--version'], { encoding: 'utf8' });
     expect(ver.status).toBe(0);
-    expect(ver.stdout.trim()).toBe('1.4.0');
+    const pkg = JSON.parse(readFileSync(join(repoRoot, 'package.json'), 'utf8')) as { version: string };
+    expect(ver.stdout.trim()).toBe(pkg.version);
 
     const help = spawnSync(process.execPath, [cliEntry, '--help'], { encoding: 'utf8' });
     expect(help.status).toBe(0);

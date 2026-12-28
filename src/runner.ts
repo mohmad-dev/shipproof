@@ -15,6 +15,7 @@ import {
   checkScripts,
 } from './checks/release.js';
 import { loadConfig } from './config.js';
+import pkg from '../package.json' with { type: 'json' };
 import type {
   CheckName,
   CommandResult,
@@ -23,7 +24,9 @@ import type {
   ShipProofReceipt,
 } from './types.js';
 
-export const SHIPPROOF_VERSION = '1.4.0';
+// Single source of truth: package.json. A hardcoded copy drifted once
+// (package 1.4.1 while the CLI/receipts reported 1.4.0), so never reintroduce one.
+export const SHIPPROOF_VERSION: string = pkg.version;
 
 const ALL_CHECKS: CheckName[] = ['git', 'manifest', 'docs', 'security', 'ci'];
 

@@ -1,10 +1,10 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { formatJson, formatMarkdown, formatPretty, formatSarif } from '../src/formatters.js';
-import { runShipProof } from '../src/runner.js';
+import { runShipProof, SHIPPROOF_VERSION } from '../src/runner.js';
 
 const tempDirs: string[] = [];
 
@@ -74,7 +74,9 @@ describe('runShipProof and formatters', () => {
     expect(r1.receiptHash).toBe(r2.receiptHash);
 
     const pretty = formatPretty(r1);
-    expect(pretty).toContain('ShipProof v1.4.0 — PASS');
+    const pkg = JSON.parse(readFileSync('package.json', 'utf8')) as { version: string };
+    expect(SHIPPROOF_VERSION).toBe(pkg.version);
+    expect(pretty).toContain(`ShipProof v${pkg.version} — PASS`);
     expect(pretty).toContain(`sha256:${r1.receiptHash}`);
 
     const parsedJson = JSON.parse(formatJson(r1)) as typeof r1;

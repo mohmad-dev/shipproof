@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+
+- `SHIPPROOF_VERSION`, the CLI `--version` output, and receipt versions now
+  derive from `package.json` instead of a hardcoded copy that had drifted
+  (1.4.0 reported while the package was 1.4.1).
+- Publish workflow runs on Node 24 (npm >= 11.5.1) so it is ready for npm
+  trusted publishing once the trusted publisher is configured on npmjs.com.
+
 ## v1.4.1 — 2026-12-28
 
 - Docs/metadata: expanded npm keywords and description, and added
