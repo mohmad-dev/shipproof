@@ -1,14 +1,18 @@
 # Changelog
 
-## Unreleased
+## [1.4.2] - 2026-12-29
+
+### Added
+
+- Docs check warns (`docs.missing-install-or-usage`) when README.md has
+  no Installation or Usage heading (#13).
+- GitLab CI example (#18).
 
 ### Fixed
 
-- `SHIPPROOF_VERSION`, the CLI `--version` output, and receipt versions now
-  derive from `package.json` instead of a hardcoded copy that had drifted
-  (1.4.0 reported while the package was 1.4.1).
-- Publish workflow runs on Node 24 (npm >= 11.5.1) so it is ready for npm
-  trusted publishing once the trusted publisher is configured on npmjs.com.
+- `SHIPPROOF_VERSION`, the CLI `--version` output, and receipt versions
+  now derive from `package.json` instead of a hardcoded copy that had
+  drifted (1.4.0 reported while the package was 1.4.1).
 
 ## v1.4.1 — 2026-12-28
 
