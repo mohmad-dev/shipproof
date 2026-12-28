@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.5.1] - 2026-12-29
+
+### Fixed
+
+- Dual ESM/CJS types in the `exports` map (`import` -> `dist/index.d.ts`,
+  `require` -> `dist/index.d.cts`), so CommonJS TypeScript consumers under
+  `moduleResolution: node16`/`nodenext` get CJS-flavored declarations.
+- Added `sideEffects: false` so bundlers can tree-shake safely.
+
 ## [1.5.0] - 2026-12-29
 
 ### Added
