@@ -27,7 +27,7 @@ function createCleanProject(): string {
   writeFileSync(join(dir, 'CODE_OF_CONDUCT.md'), '# Code of Conduct\n');
   writeFileSync(
     join(dir, 'README.md'),
-    '# Clean Fixture\n\nThis repository contains valid manifest, docs, tests, workflow, and clean git history for testing.\n',
+    '# Clean Fixture\n\n## Usage\n\nThis repository contains valid manifest, docs, tests, workflow, and clean git history for testing.\n',
   );
   writeFileSync(
     join(dir, 'package.json'),
