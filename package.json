@@ -14,7 +14,15 @@
     "sarif",
     "cli",
     "github-action",
-    "typescript"
+    "typescript",
+    "npm-publish",
+    "prepublish",
+    "release-checklist",
+    "secret-scanning",
+    "github-actions",
+    "devops",
+    "nodejs",
+    "zero-dependency"
   ],
   "homepage": "https://github.com/mohmad-dev/shipproof",
   "repository": {
