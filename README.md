@@ -105,6 +105,26 @@ jobs:
           strict: 'true'
 ```
 
+## GitLab CI
+
+There is no published GitLab component; run the CLI directly in a
+`.gitlab-ci.yml` job and keep the receipt as an artifact:
+
+```yaml
+shipproof:
+  image: node:22
+  script:
+    - npx --yes @mohmad-dev/shipproof check . --strict --format markdown --output shipproof-receipt.md
+  artifacts:
+    when: always
+    paths:
+      - shipproof-receipt.md
+```
+
+`--strict` fails the job on warnings as well as errors; drop it if you
+only want errors to block the pipeline. Swap `markdown` for `sarif`
+(and the output filename) if you prefer a SARIF receipt.
+
 ## Checks Performed
 
 1. **Git (`git`)**: Verifies clean working tree, named branch (warns on detached `HEAD`), and valid commit history.
